@@ -11,6 +11,16 @@
 		// The path to the directory containing the `index.html` file to be served at `/`
 		"directory": "./public"
 	},
+	"routes": [
+		// 把 xchat.caldson.us.ci 下的 /api/* 交给本 Worker；
+		// 其余路径仍由该域名原有的 GitHub Pages 站点提供。
+		{
+			"pattern": "xchat.caldson.us.ci/api/*",
+			"zone_name": "caldson.us.ci"
+		}
+	],
+	// 配了 routes 之后 workers.dev 默认会被关掉，这里显式保留
+	"workers_dev": true,
 	"durable_objects": {
 		"bindings": [
 			{
