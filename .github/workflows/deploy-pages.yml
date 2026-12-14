@@ -1,0 +1,42 @@
+name: Deploy public to gh-pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'xchat/public/**'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Write CNAME
+        run: |
+          mkdir -p ./public
+          echo "xchat.caldson.us.ci" > ./caldsonclass/public/CNAME
+
+      - name: Push public to gh-pages
+        uses: peaceiris/actions-gh-pages@v4.1.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./xchat/public
+          publish_branch: gh-pages
+          cname: xchat.caldson.us.ci
+          user_name: 'github-actions[bot]'
+          user_email: 'github-actions[bot]@users.noreply.github.com'
+          commit_message: 'deploy: public -> gh-pages (${{ github.sha }})'
+          force_orphan: true
